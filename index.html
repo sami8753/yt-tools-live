@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YT Tools - A Collection for YouTube Creators</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .view { display: none; }
+        .view.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2">
+                <a href="#" id="home-link"><span class="text-white">YT</span><span class="text-red-500">Tools</span></a>
+            </h1>
+            <p class="text-lg text-gray-400 max-w-2xl mx-auto">A comprehensive suite of free tools for YouTube creators.</p>
+        </header>
+
+        <main>
+            <div id="tools-grid-view" class="view active">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Tool Cards are generated here by JS -->
+                </div>
+            </div>
+
+            <div id="single-tool-view" class="view max-w-4xl mx-auto">
+                <div class="mb-6">
+                    <a href="#" class="back-to-grid inline-flex items-center text-red-500 hover:text-red-400 transition-colors duration-200 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 transform group-hover:-translate-x-1 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Back to All Tools
+                    </a>
+                </div>
+
+                <div class="bg-gray-800 rounded-2xl border border-gray-700 shadow-lg">
+                    <div class="p-6 md:p-8 border-b border-gray-700">
+                        <h2 id="tool-title" class="text-2xl md:text-3xl font-bold text-white mb-2"></h2>
+                        <p id="tool-description" class="text-gray-400"></p>
+                    </div>
+
+                    <div class="p-6 md:p-8">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="tool-input" id="tool-input-label" class="block text-sm font-medium text-gray-300 mb-1"></label>
+                                <input type="text" id="tool-input" class="w-full bg-gray-900 border border-gray-600 text-gray-200 rounded-lg p-3 focus:ring-2 focus:ring-red-500 focus:border-red-500 transition duration-200 outline-none">
+                            </div>
+                            <button id="tool-button" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center">
+                                <span id="tool-button-icon" class="mr-2"></span>
+                                <span id="tool-button-text"></span>
+                            </button>
+                        </div>
+
+                        <div id="tool-results-container" class="mt-8 border-t border-gray-700 pt-6 hidden">
+                           <!-- Results will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer class="text-center mt-12 text-gray-500">
+            <p>&copy; 2024 YT Tools. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toolsData = {
+                'tag-extractor': { title: 'YouTube Tag Extractor', description: 'Simply paste a YouTube video URL into the field below to extract all of its associated tags in seconds.', inputLabel: 'YouTube Video URL', placeholder: 'e.g., https://www.youtube.com/watch?v=dQw4w9WgXcQ', buttonText: 'Extract Tags', icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-5 5a2 2 0 01-2.828 0l-7-7A2 2 0 013 8v5a2 2 0 002 2h.5" /></svg>`},
+                'tag-generator': { title: 'YouTube Tag Generator', description: 'Enter a keyword or topic to generate a list of relevant tags for your video, helping to improve its discoverability.', inputLabel: 'Keyword / Topic', placeholder: 'e.g., beginner cooking tips', buttonText: 'Generate Tags', icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>`},
+                'hashtag-extractor': { title: 'YouTube Hashtag Extractor', description: 'Extract all hashtags from a video\'s description or title by pasting its URL below.', inputLabel: 'YouTube Video URL', placeholder: 'e.g., https://www.youtube.com/watch?v=videoID', buttonText: 'Extract Hashtags', icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>`},
+                // ... Add all your other tools here from the previous version
+                'more-coming-soon': { title: 'More Coming Soon', description: 'New tools are on the way!', icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`}
+            };
+            
+            const views = document.querySelectorAll('.view');
+            const toolsGridView = document.getElementById('tools-grid-view');
+            const singleToolView = document.getElementById('single-tool-view');
+            const toolGridContainer = toolsGridView.querySelector('.grid');
+            const homeLink = document.getElementById('home-link');
+            const backLinks = document.querySelectorAll('.back-to-grid');
+
+            // Populate the grid
+            Object.keys(toolsData).forEach(key => {
+                const tool = toolsData[key];
+                const card = document.createElement('div');
+                card.className = 'tool-card bg-gray-800 p-6 rounded-xl border border-gray-700 hover:border-red-500 hover:scale-[1.03] transition-all duration-300 ease-in-out cursor-pointer';
+                card.dataset.toolId = key;
+                card.innerHTML = `<div class="flex items-center space-x-4"><div class="bg-red-500/10 p-3 rounded-lg">${tool.icon}</div><div><h2 class="font-semibold text-white">${tool.title}</h2></div></div>`;
+                toolGridContainer.appendChild(card);
+            });
+            
+            const navigateTo = (viewId) => {
+                views.forEach(v => v.classList.remove('active'));
+                document.getElementById(viewId).classList.add('active');
+                window.scrollTo(0, 0);
+            };
+
+            toolGridContainer.addEventListener('click', (e) => {
+                const card = e.target.closest('.tool-card');
+                if (card && card.dataset.toolId && card.dataset.toolId !== 'more-coming-soon') {
+                    const tool = toolsData[card.dataset.toolId];
+                    document.getElementById('tool-title').textContent = tool.title;
+                    document.getElementById('tool-description').textContent = tool.description;
+                    document.getElementById('tool-input-label').textContent = tool.inputLabel;
+                    const toolInput = document.getElementById('tool-input');
+                    toolInput.placeholder = tool.placeholder;
+                    toolInput.value = '';
+                    document.getElementById('tool-button-icon').innerHTML = tool.icon.replace('h-6 w-6 text-red-500', 'h-5 w-5');
+                    document.getElementById('tool-button-text').textContent = tool.buttonText;
+                    document.getElementById('tool-results-container').classList.add('hidden');
+                    navigateTo('single-tool-view');
+                }
+            });
+
+            const goHome = (e) => { e.preventDefault(); navigateTo('tools-grid-view'); };
+            backLinks.forEach(link => link.addEventListener('click', goHome));
+            homeLink.addEventListener('click', goHome);
+
+            // =================== NEW API LOGIC ===================
+            const toolButton = document.getElementById('tool-button');
+            const toolInput = document.getElementById('tool-input');
+            const resultsContainer = document.getElementById('tool-results-container');
+            const toolButtonText = document.getElementById('tool-button-text');
+
+            toolButton.addEventListener('click', async () => {
+                const currentToolTitle = document.getElementById('tool-title').textContent;
+                const inputValue = toolInput.value.trim();
+                const originalButtonText = toolButtonText.textContent;
+
+                if (!inputValue) {
+                    alert('Please provide an input.');
+                    return;
+                }
+
+                toolButton.disabled = true;
+                toolButtonText.textContent = 'Working...';
+                resultsContainer.classList.add('hidden');
+                resultsContainer.innerHTML = '';
+
+                try {
+                    // Only handle the tag extractor for now
+                    if (currentToolTitle === 'YouTube Tag Extractor') {
+                        // Call the backend API we created
+                        const response = await fetch(`/api/extract-tags?url=${encodeURIComponent(inputValue)}`);
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(result.error || 'An unknown error occurred');
+                        }
+                        
+                        displayTags(result.tags);
+                    } else {
+                        alert('This tool is not yet functional.');
+                    }
+                } catch (error) {
+                    displayError(error.message);
+                } finally {
+                    toolButton.disabled = false;
+                    toolButtonText.textContent = originalButtonText;
+                }
+            });
+
+            function displayTags(tags) {
+                resultsContainer.classList.remove('hidden');
+                if (tags.length === 0) {
+                    resultsContainer.innerHTML = `<p class="text-gray-400">No tags found for this video.</p>`;
+                    return;
+                }
+                const tagsHtml = tags.map(tag => `<span class="inline-block bg-gray-700 text-gray-200 rounded-md px-3 py-1 text-sm font-medium mr-2 mb-2">${tag}</span>`).join('');
+                resultsContainer.innerHTML = `
+                    <h3 class="text-lg font-semibold mb-3">Extracted Tags:</h3>
+                    <div class="mb-4">${tagsHtml}</div>
+                    <button id="copy-tags-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg">Copy All Tags</button>`;
+
+                document.getElementById('copy-tags-btn').addEventListener('click', () => {
+                    const tagsString = tags.join(', ');
+                    navigator.clipboard.writeText(tagsString).then(() => {
+                        alert('Tags copied to clipboard!');
+                    });
+                });
+            }
+
+            function displayError(message) {
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `<p class="text-red-400 font-semibold">Error: ${message}</p>`;
+            }
+        });
+    </script>
+</body>
+</html>
